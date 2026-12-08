@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17152d">
+<title>A Little Corner of the Universe — Deena</title>
+<style>
+:root{color-scheme:dark;--pink:#ffb7d5;--lav:#c9baff;--ink:#17152d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;overflow-x:hidden;padding:88px 16px 28px;color:#fff;font-family:Georgia,"Times New Roman",serif;background:radial-gradient(ellipse at 18% 15%,#44315f 0,transparent 35%),radial-gradient(ellipse at 85% 80%,#352b58 0,transparent 34%),linear-gradient(145deg,#111326,#211a3b 58%,#15162c);transition:background 1.2s ease}
+body.sunny{background:radial-gradient(ellipse at 85% 12%,#b77b58 0,transparent 34%),radial-gradient(ellipse at 10% 85%,#60466b 0,transparent 38%),linear-gradient(145deg,#392b4b,#62445d 55%,#24213d)}
+body.cloudy{background:radial-gradient(ellipse at 75% 15%,#68718d 0,transparent 34%),linear-gradient(145deg,#222b43,#3b405b 58%,#1d2037)}
+body.rainy{background:radial-gradient(ellipse at 70% 12%,#465a78 0,transparent 38%),linear-gradient(145deg,#111c32,#263a56 58%,#121b31)}
+body.foggy{background:linear-gradient(145deg,#34384a,#55586a 55%,#24283a)}
+body.night{background:radial-gradient(ellipse at 18% 15%,#44315f 0,transparent 35%),linear-gradient(145deg,#090d20,#17152d 60%,#101329)}
+.stars,.stars:before{position:fixed;inset:0;pointer-events:none;content:"";opacity:.45;background-image:radial-gradient(1px 1px at 8% 18%,#fff 99%,transparent),radial-gradient(2px 2px at 72% 12%,#ffe2f1 99%,transparent),radial-gradient(1px 1px at 45% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 90% 48%,#fff 99%,transparent);background-size:290px 240px}
+.stars:before{background-image:radial-gradient(1px 1px at 35% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 80% 76%,#ffd7ea 99%,transparent);background-size:370px 310px;opacity:.7}
+.weather-widget{position:fixed;z-index:5;right:18px;top:16px;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:rgba(17,18,39,.48);backdrop-filter:blur(14px);box-shadow:0 8px 28px #0002;max-width:calc(100vw - 36px);font-family:Arial,sans-serif}
+.weather-icon{font-size:27px;line-height:1}
+.weather-copy{min-width:0}
+.weather-place{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#e5d8f2;white-space:nowrap}
+.weather-line{font-size:13px;color:#fff;margin-top:3px;white-space:nowrap}
+.weather-status{font-size:10px;color:#c9bddb;margin-top:2px}
+.card{position:relative;width:min(100%,650px);padding:clamp(26px,6vw,52px);text-align:center;border:1px solid rgba(255,220,240,.22);border-radius:28px;background:linear-gradient(150deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:0 24px 80px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+.eyebrow{color:#e4c9f5;letter-spacing:.24em;text-transform:uppercase;font:11px/1.5 Arial,sans-serif}
+h1{margin:12px 0 6px;color:#ffe0ee;font-size:clamp(34px,8vw,56px);font-weight:400;letter-spacing:.04em}
+.sub{margin:0;color:#d7cde8;font:13px Arial,sans-serif;letter-spacing:.04em}
+.clock-wrap{margin:30px auto 24px}
+#clock{font:clamp(42px,11vw,68px)/1.1 Arial,sans-serif;font-weight:200;letter-spacing:.035em;font-variant-numeric:tabular-nums;color:#fff7fb;text-shadow:0 0 28px rgba(255,183,213,.28)}
+#date{margin-top:9px;color:#cfc2e2;font:12px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.rule{width:54px;height:1px;margin:24px auto;background:linear-gradient(90deg,transparent,var(--pink),transparent)}
+.quote-label{color:#e7c8dd;font:11px Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+#quote{min-height:116px;display:grid;place-items:center;margin:16px 0 8px;color:#fff3f8;font-size:clamp(21px,4.5vw,29px);line-height:1.48;font-style:italic;transition:opacity .35s ease,transform .35s ease}
+#quote.fade{opacity:0;transform:translateY(7px)}
+#signature{color:#d8c9e8;font-size:15px;margin:10px 0 22px}
+.timer{display:inline-flex;align-items:center;gap:9px;margin:2px auto 22px;padding:10px 15px;border:1px solid rgba(255,220,240,.17);border-radius:999px;background:rgba(255,255,255,.045);font:12px Arial,sans-serif;color:#d8cce7}
+.timer strong{color:#ffe0ee;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+button{cursor:pointer;border-radius:999px;padding:13px 19px;font:12px Arial,sans-serif;letter-spacing:.045em;transition:transform .2s,background .2s}
+button:hover{transform:translateY(-2px)}
+.primary{border:0;color:#2a1930;background:linear-gradient(120deg,#ffd4e5,#d9caff);box-shadow:0 8px 24px rgba(255,183,213,.18)}
+.secondary{color:#f3e8f4;border:1px solid rgba(255,220,240,.32);background:rgba(255,255,255,.055)}
+.weather-button{margin-top:13px}
+#karanthur-result{display:none;margin:14px auto 0;padding:13px 16px;max-width:390px;border-radius:16px;background:rgba(10,12,30,.3);color:#f4eafa;font:12px/1.6 Arial,sans-serif}
+#karanthur-result.show{display:block}
+.foot{margin-top:26px;color:#a99bbd;font:11px Arial,sans-serif;letter-spacing:.04em}.weather-credit{display:block;margin-top:7px;color:#9f91b4;text-decoration:none;font-size:10px}.weather-credit:hover{color:#e9d9f5}
+.heart{display:inline-block;color:#ffb7d5;animation:pulse 1.8s ease-in-out infinite}
+.error{color:#ffd2dc}
+@keyframes pulse{50%{transform:scale(1.22);text-shadow:0 0 16px #ff9fc9}}
+@media(max-width:520px){body{padding-top:100px}.weather-widget{left:50%;right:auto;transform:translateX(-50%);top:12px}.card{padding:28px 20px}.timer{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="night">
+<div class="stars" aria-hidden="true"></div>
+
+<aside class="weather-widget" aria-live="polite" title="Current weather in Koorkanchery">
+  <div class="weather-icon" id="koor-icon">🌤️</div>
+  <div class="weather-copy">
+    <div class="weather-place">Koorkanchery</div>
+    <div class="weather-line" id="koor-temp">Checking the sky…</div>
+    <div class="weather-status" id="koor-status">Live local weather</div>
+  </div>
+</aside>
+
+<main class="card">
+  <div class="eyebrow">a little corner of the universe</div>
+  <h1>Deena</h1>
+  <p class="sub">Some thoughts, whenever you happen to look</p>
+
+  <section class="clock-wrap" aria-label="Current local time">
+    <div id="clock">--:--:--</div>
+    <div id="date">Loading the moment…</div>
+  </section>
+
+  <div class="rule"></div>
+  <div class="quote-label">A thought I might be having</div>
+  <blockquote id="quote" aria-live="polite">Somewhere between a thought and a smile, you keep appearing.</blockquote>
+  <div id="signature">— from someone who thinks of you fondly</div>
+
+  <div class="timer" aria-live="polite">
+    <span>⏳</span>
+    <span>Come back for another thought in</span>
+    <strong id="countdown">60:00</strong>
+  </div>
+
+  <div class="actions">
+    <button class="secondary" id="copy">Copy this note</button>
+  </div>
+
+  <button class="secondary weather-button" id="karanthur-button">☀ Check the temperature at Karanthur</button>
+  <div id="karanthur-result" aria-live="polite"></div>
+
+  <div class="foot">Made with a little stardust <span class="heart">♥</span> and a lot of fondness<a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a><a class="weather-credit" href="https://github.com/Musheer360/QuoteSlate" target="_blank" rel="noopener">Quote collection powered by QuoteSlate</a></div>
+</main>
+
+<script>
+const personalQuotes = [
+ "I hope your day is being gentle with you. If it isn't, I wish I could send it a strongly worded email.",
+ "You have a way of wandering into my thoughts without even knocking.",
+ "I don't always know the perfect thing to say. I just know that talking to you makes an ordinary day feel less ordinary.",
+ "If I could bottle the little happiness I get from your messages, I'd probably need a very large bottle.",
+ "Somewhere in the middle of all my busy hours, there's always a quiet little thought that says: I wonder how Deena is doing.",
+ "You are becoming one of my favourite reasons to smile at my phone like an idiot.",
+ "I hope you know that you don't have to be cheerful or interesting or anything at all to be appreciated. Just being you is enough.",
+ "The universe has billions of stars, and somehow my attention keeps finding its way back to you.",
+ "I wish you could borrow my eyes for a moment and see how lovely you are in the small, everyday ways.",
+ "I may be terrible at explaining feelings, but apparently I'm very good at thinking about you.",
+ "If today feels long, remember there's someone out here quietly wishing you a little more sunshine.",
+ "You make even the most random conversations feel like something I want to save.",
+ "I don't need a special occasion to wish you happiness. You deserve a little of it on completely ordinary Tuesdays too.",
+ "A tiny confession: sometimes a notification makes me hopeful before I even check who it's from. You can guess why.",
+ "I hope something unexpectedly lovely happens to you today. And if it does, I hope you tell me about it.",
+ "There are a thousand things I could be thinking about, and my mind has once again chosen you. Typical.",
+ "You are not a distraction from my day, Deena. You're one of the softer parts of it.",
+ "If affection had a clock, I suspect mine would be stuck somewhere around thinking-of-you o'clock.",
+ "I like the person I become when I'm sharing a little piece of my day with you.",
+ "No grand speech today. Just this: I'm glad our paths crossed.",
+ "I hope you find a reason to laugh today, preferably one that is not me making a terrible joke. Though I make no promises.",
+ "You don't have to reply quickly to be on my mind. Some thoughts are happy just keeping you company.",
+ "I wish I could send you a pocket-sized pause button for the days that get too loud.",
+ "A small part of every day seems to be reserved for wondering what you're up to.",
+ "If smiles could travel, I'd send you a few extra ones for later.",
+ "You're a lovely plot twist in the otherwise very predictable story of my days.",
+ "I hope the world is kind to you today. And if it forgets, I hope you remember how much kindness you deserve.",
+ "Sometimes I read your messages twice. Not because I didn't understand them. Just because I liked them.",
+ "I don't know what the next chapter looks like, but I'm glad your name is somewhere in these pages.",
+ "Just checking in from my little corner of the universe: I hope you're doing okay, Deena."
+];
+
+const $ = id => document.getElementById(id);
+let displayedHourKey = '';
+let quotePool = [];
+let usedToday = [];
+
+function localDateKey(){
+  const n=new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+function getHourKey(){return `${localDateKey()}-${new Date().getHours()}`;}
+function quoteId(q){return (q.text||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function readDailyHistory(){
+  const key=localDateKey();
+  try{
+    const saved=JSON.parse(localStorage.getItem('deenaDailyQuotes')||'{}');
+    usedToday=saved.date===key && Array.isArray(saved.used)?saved.used:[];
+  }catch{usedToday=[];}
+}
+function saveDailyHistory(){
+  localStorage.setItem('deenaDailyQuotes',JSON.stringify({date:localDateKey(),used:usedToday}));
+}
+function shuffle(items){
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function buildQuotePool(apiQuotes=[]){
+  const personal=personalQuotes.map((text,i)=>({text,author:'',id:`personal-${i}`}));
+  const combined=[...personal,...apiQuotes];
+  const seen=new Set();
+  quotePool=shuffle(combined.filter(q=>{
+    const id=quoteId(q);
+    if(!id||seen.has(id))return false;
+    seen.add(id);return true;
+  }));
+}
+async function fetchQuotePool(){
+  // Use the cached pool first so a repeat visit works immediately and offline.
+  try{
+    const cached=JSON.parse(localStorage.getItem('deenaQuotePoolCache')||'null');
+    if(cached && Array.isArray(cached.quotes) && cached.quotes.length){
+      buildQuotePool(cached.quotes);
+    }
+  }catch{}
+  try{
+    const url='https://quoteslate.vercel.app/api/quotes/random?tags=love&count=50';
+    let response=await fetch(url);
+    if(!response.ok){
+      // If the API's love tag is unavailable, use its general collection as a larger fallback.
+      response=await fetch('https://quoteslate.vercel.app/api/quotes/random?count=50');
+    }
+    if(!response.ok)throw new Error('Quote service unavailable');
+    const data=await response.json();
+    const rows=Array.isArray(data)?data:(Array.isArray(data.results)?data.results:[]);
+    const apiQuotes=rows.map((q,i)=>({
+      text:q.quote||q.content||'',
+      author:q.author||'',
+      id:String(q.id||q._id||`api-${i}`)
+    })).filter(q=>q.text);
+    if(apiQuotes.length){
+      localStorage.setItem('deenaQuotePoolCache',JSON.stringify({savedAt:Date.now(),quotes:apiQuotes}));
+      buildQuotePool(apiQuotes);
+    }
+  }catch(error){
+    console.info('Using the built-in Deena notes because the quote service is unavailable.',error);
+  }
+}
+function renderQuote(q){
+  $('quote').classList.add('fade');
+  setTimeout(()=>{
+    $('quote').textContent=q.text;
+    $('signature').textContent=q.author?`— ${q.author}`:'— from someone who thinks of you fondly';
+    $('quote').classList.remove('fade');
+  },220);
+}
+function setHourlyQuote(){
+  const hourKey=getHourKey();
+  displayedHourKey=hourKey;
+  readDailyHistory();
+
+  // Keep the same message if Deena refreshes the page during the current hour.
+  try{
+    const saved=JSON.parse(localStorage.getItem('deenaCurrentQuote')||'null');
+    if(saved && saved.hour===hourKey && saved.quote && saved.quote.text){
+      renderQuote(saved.quote);
+      return;
+    }
+  }catch{}
+
+  const available=quotePool.filter(q=>!usedToday.includes(quoteId(q)));
+  if(!available.length){
+    renderQuote({text:"I've run out of fresh thoughts for today. Come back tomorrow; there will be more waiting for you.",author:''});
+    return;
+  }
+  const chosen=available[Math.floor(Math.random()*available.length)];
+  usedToday.push(quoteId(chosen));
+  saveDailyHistory();
+  localStorage.setItem('deenaCurrentQuote',JSON.stringify({hour:hourKey,quote:chosen}));
+  renderQuote(chosen);
+}
+
+function updateClockAndTimer(){
+  const now=new Date();
+  $('clock').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  $('date').textContent=now.toLocaleDateString([],{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const nextHour=new Date(now);
+  nextHour.setHours(now.getHours()+1,0,0,0);
+  const remaining=Math.max(0,Math.floor((nextHour-now)/1000));
+  const mins=Math.floor(remaining/60),secs=remaining%60;
+  $('countdown').textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  if(getHourKey()!==displayedHourKey)setHourlyQuote();
+}
+
+function weatherInfo(code,isDay){
+  if(code===0) return {icon:isDay?'☀️':'🌙',label:isDay?'Clear sky':'Clear night',theme:isDay?'sunny':'night'};
+  if([1,2].includes(code)) return {icon:isDay?'🌤️':'☁️',label:'Mostly clear',theme:isDay?'sunny':'night'};
+  if(code===3) return {icon:'☁️',label:'Overcast',theme:'cloudy'};
+  if([45,48].includes(code)) return {icon:'🌫️',label:'Foggy',theme:'foggy'};
+  if([51,53,55,56,57].includes(code)) return {icon:'🌦️',label:'Drizzle',theme:'rainy'};
+  if([61,63,65,66,67,80,81,82].includes(code)) return {icon:'🌧️',label:'Rain',theme:'rainy'};
+  if([71,73,75,77,85,86].includes(code)) return {icon:'❄️',label:'Snow',theme:'cloudy'};
+  if([95,96,99].includes(code)) return {icon:'⛈️',label:'Thunderstorm',theme:'rainy'};
+  return {icon:isDay?'🌤️':'🌙',label:'Current conditions',theme:isDay?'cloudy':'night'};
+}
+
+async function geocodePlace(names){
+  for(const name of names){
+    const url=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=10&language=en&format=json`;
+    const response=await fetch(url);
+    if(!response.ok) continue;
+    const data=await response.json();
+    const results=(data.results||[]).filter(x=>x.country_code==='IN');
+    if(results.length){
+      const kerala=results.find(x=>(x.admin1||'').toLowerCase().includes('kerala'));
+      return kerala||results[0];
+    }
+  }
+  throw new Error('Could not find this place');
+}
+
+async function getWeather(placeNames){
+  const place=await geocodePlace(placeNames);
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover&timezone=Asia%2FKolkata`;
+  const response=await fetch(url);
+  if(!response.ok) throw new Error('Weather service is unavailable');
+  const data=await response.json();
+  return {place,data:data.current};
+}
+
+async function loadKoorkancheryWeather(){
+  try{
+    const {data}=await getWeather(['Koorkanchery','Koorkenchery']);
+    const info=weatherInfo(data.weather_code,data.is_day);
+    $('koor-icon').textContent=info.icon;
+    $('koor-temp').textContent=`${Math.round(data.temperature_2m)}°C · ${info.label}`;
+    $('koor-status').textContent=`Feels like ${Math.round(data.apparent_temperature)}°C`;
+    document.body.classList.remove('sunny','cloudy','rainy','foggy','night');
+    document.body.classList.add(info.theme);
+  }catch(e){
+    $('koor-temp').textContent='Weather unavailable';
+    $('koor-status').textContent='Please check your connection';
+  }
+}
+
+async function loadKaranthurWeather(){
+  const result=$('karanthur-result'), button=$('karanthur-button');
+  result.classList.add('show');
+  result.textContent='Looking up the weather at Karanthur…';
+  button.disabled=true;
+  try{
+    const {place,data}=await getWeather(['Karanthur']);
+    const info=weatherInfo(data.weather_code,data.is_day);
+    result.textContent=`${info.icon} ${Math.round(data.temperature_2m)}°C in ${place.name}, Kerala · ${info.label}. Feels like ${Math.round(data.apparent_temperature)}°C, humidity ${data.relative_humidity_2m}%.`;
+  }catch(e){
+    result.textContent='Sorry, I could not fetch Karanthur weather right now. Please try again in a moment.';
+    result.classList.add('error');
+  }finally{button.disabled=false;}
+}
+
+$('copy').addEventListener('click',async()=>{
+  const text=`Deena,\n\n${$('quote').textContent}\n\n— from someone who thinks of you fondly`;
+  const button=$('copy');
+  try{await navigator.clipboard.writeText(text);button.textContent='Copied with love ✓';}
+  catch{button.textContent='Copy is unavailable in this browser';}
+  setTimeout(()=>button.textContent='Copy this note',2000);
+});
+$('karanthur-button').addEventListener('click',loadKaranthurWeather);
+
+buildQuotePool();
+updateClockAndTimer();
+fetchQuotePool().then(()=>{if(!displayedHourKey)setHourlyQuote();});
+setInterval(updateClockAndTimer,1000);
+loadKoorkancheryWeather();
+setInterval(loadKoorkancheryWeather,15*60*1000);
+</script>
+</body>
+</html>
