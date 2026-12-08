@@ -81,7 +81,7 @@ button:hover{transform:translateY(-2px)}
 
   <div class="timer" aria-live="polite">
     <span>⏳</span>
-    <span>Come back for another thought in</span>
+    <span>Next thought arrives in</span>
     <strong id="countdown">60:00</strong>
   </div>
 
@@ -276,7 +276,7 @@ async function getWeather(placeKey){
   return {place,data:data.current};
 }
 
-async function loadKoorkanchery, ThrissurWeather(){
+async function loadKoorkancheryWeather(){
   try{
     const {data}=await getWeather('koorkanchery');
     const info=weatherInfo(data.weather_code,data.is_day);
@@ -291,7 +291,7 @@ async function loadKoorkanchery, ThrissurWeather(){
   }
 }
 
-async function loadKaranthur, KozhikodeWeather(){
+async function loadKaranthurWeather(){
   const result=$('karanthur-result'), button=$('karanthur-button');
   result.classList.add('show');
   result.textContent='Looking up the weather at Karanthur, Kozhikode…';
@@ -313,14 +313,15 @@ $('copy').addEventListener('click',async()=>{
   catch{button.textContent='Copy is unavailable in this browser';}
   setTimeout(()=>button.textContent='Copy this note',2000);
 });
-$('karanthur-button').addEventListener('click',loadKaranthur, KozhikodeWeather);
+$('karanthur-button').addEventListener('click',loadKaranthurWeather);
 
 buildQuotePool();
 updateClockAndTimer();
 fetchQuotePool().then(()=>{if(!displayedHourKey)setHourlyQuote();});
 setInterval(updateClockAndTimer,1000);
-loadKoorkanchery, ThrissurWeather();
-setInterval(loadKoorkanchery, ThrissurWeather,15*60*1000);
+loadKoorkancheryWeather();
+setInterval(loadKoorkancheryWeather,15*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateClockAndTimer();loadKoorkancheryWeather();}});
 </script>
 </body>
 </html>
