@@ -140,7 +140,6 @@ body:not(.night-phase) .stars{opacity:.10}
 </aside>
 
 <main class="card">
-  <div class="eyebrow">a little corner of the universe</div>
   <h1>Deena</h1>
   <p class="sub">Some thoughts, whenever you happen to look</p>
 
@@ -551,3 +550,39 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateClo
 </script>
 </body>
 </html>
+
+/* Viewport fit: keep the main page within one screen without sideways or
+   vertical page scrolling. The Snap and weather overlays remain independently usable. */
+html{width:100%;height:100%;overflow:hidden}
+body{
+  width:100%;height:100vh;height:100svh;min-height:0;
+  box-sizing:border-box;overflow:hidden;
+  padding:76px 14px 12px;
+}
+.card{width:min(100%,650px);max-height:100%;overflow:hidden;padding:clamp(18px,3.8vh,34px) clamp(18px,5vw,42px)}
+.clock-wrap{margin:clamp(10px,2.2vh,22px) auto clamp(10px,2vh,18px)}
+#date{margin-top:7px}
+.rule{margin:clamp(10px,1.8vh,18px) auto}
+#quote{min-height:0;margin:10px 0 6px;line-height:1.35}
+#signature{margin:8px 0 14px}
+.timer{margin:0 auto 14px;padding:8px 13px}
+.weather-button{margin-top:8px}
+@media(max-width:520px){
+  body{padding:72px 10px 10px}
+  .card{padding:clamp(16px,2.8vh,24px) 17px;border-radius:23px}
+  .clock-wrap{margin:10px auto}
+  #clock{font-size:clamp(46px,11vw,64px)}
+  #quote{font-size:clamp(19px,4.8vw,25px);line-height:1.32}
+  #signature{margin:6px 0 10px}
+  .timer{margin-bottom:10px}
+  .weather-button{margin-top:6px}
+}
+@media(max-height:700px){
+  body{padding-top:64px;padding-bottom:8px}
+  .card{padding-top:14px;padding-bottom:14px}
+  .clock-wrap{margin:7px auto}
+  .rule{margin:8px auto}
+  #quote{margin:6px 0 4px;font-size:clamp(18px,4vw,24px)}
+  #signature{margin:4px 0 8px}
+  .timer{margin-bottom:7px}
+}
