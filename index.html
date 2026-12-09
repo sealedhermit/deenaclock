@@ -51,10 +51,43 @@ button:hover{transform:translateY(-2px)}
 @keyframes quoteGlow{0%,100%{text-shadow:0 0 6px rgba(255,190,220,.34),0 0 15px rgba(255,160,210,.18),0 0 28px rgba(201,186,255,.09)}50%{text-shadow:0 0 10px rgba(255,205,230,.62),0 0 23px rgba(255,160,210,.34),0 0 40px rgba(201,186,255,.18)}}
 @media(max-width:520px){body{padding-top:100px}.weather-widget{left:50%;right:auto;transform:translateX(-50%);top:12px}.card{padding:28px 20px}.timer{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Weather atmosphere: decorative only, always behind the readable content */
+.weather-atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate}
+.weather-light,.weather-haze,.weather-flash{position:absolute;inset:-18%;pointer-events:none;opacity:0;transition:opacity 2.2s ease}
+.weather-light{background:
+  conic-gradient(from 205deg at 83% 7%,transparent 0deg,rgba(255,226,166,.10) 8deg,transparent 17deg,rgba(255,238,194,.08) 26deg,transparent 39deg,rgba(255,224,166,.07) 49deg,transparent 65deg),
+  radial-gradient(ellipse at 82% 10%,rgba(255,220,157,.30),transparent 34%);
+  filter:blur(20px);transform-origin:82% 10%;animation:sunDrift 34s ease-in-out infinite alternate}
+.weather-haze{background:radial-gradient(ellipse at 50% 18%,rgba(210,221,239,.16),transparent 48%),radial-gradient(ellipse at 5% 88%,rgba(196,207,231,.10),transparent 45%);filter:blur(38px);animation:hazeDrift 26s ease-in-out infinite alternate}
+.weather-flash{background:radial-gradient(ellipse at 76% 18%,rgba(190,211,255,.22),transparent 38%);filter:blur(28px);animation:stormGlow 13s ease-in-out infinite}
+body.sunny .weather-light{opacity:1}
+body.cloudy .weather-haze{opacity:.72}
+body.rainy .weather-haze{opacity:.48}
+body.foggy .weather-haze{opacity:.95}
+body.night .weather-haze{opacity:.22}
+body.day-phase .weather-light{opacity:.78}
+body.morning-phase .weather-light{opacity:1;filter:blur(14px)}
+body.evening-phase .weather-light{opacity:.86;filter:blur(24px);background:
+  conic-gradient(from 205deg at 83% 7%,transparent 0deg,rgba(255,171,139,.12) 10deg,transparent 24deg,rgba(255,196,151,.09) 40deg,transparent 65deg),
+  radial-gradient(ellipse at 82% 10%,rgba(255,165,129,.25),transparent 36%)}
+body.night-phase .weather-light{opacity:0}
+body.rainy .weather-light,body.cloudy .weather-light{opacity:.25}
+body.foggy .weather-light{opacity:.18}
+body.thunderstorm .weather-flash{opacity:.55}
+.weather-atmosphere~main,.card{z-index:2}
+.stars{z-index:1}
+@keyframes sunDrift{from{transform:translate3d(-1%,0,0) rotate(-2deg)}to{transform:translate3d(1.5%,1%,0) rotate(2deg)}}
+@keyframes hazeDrift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,1%,0) scale(1.06)}}
+@keyframes stormGlow{0%,84%,100%{opacity:0}86%{opacity:.22}88%{opacity:.04}90%{opacity:.16}92%{opacity:0}}
+body:not(.night-phase) .stars{opacity:.10}
+@media(prefers-reduced-motion:reduce){.weather-light,.weather-haze,.weather-flash{animation:none!important}}
+
 </style>
 </head>
 <body class="night">
 <div class="stars" aria-hidden="true"></div>
+<div class="weather-atmosphere" aria-hidden="true"><div class="weather-light"></div><div class="weather-haze"></div><div class="weather-flash"></div></div>
 
 <aside class="weather-widget" aria-live="polite" title="Current weather in Koorkanchery, Thrissur">
   <div class="weather-icon" id="koor-icon">🌤️</div>
@@ -93,7 +126,7 @@ button:hover{transform:translateY(-2px)}
   <button class="secondary weather-button" id="karanthur-button">☀ Check the temperature at Karanthur, Kozhikode</button>
   <div id="karanthur-result" aria-live="polite"></div>
 
-  <div class="foot">Made with a little stardust <span class="heart">♥</span> and a lot of fondness<a class="weather-credit" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a><a class="weather-credit" href="https://github.com/Musheer360/QuoteSlate" target="_blank" rel="noopener">Quote collection powered by QuoteSlate</a></div>
+  <div class="foot">Made with a little stardust <span class="heart">♥</span> and a lot of fondness</div>
 </main>
 
 <script>
@@ -233,6 +266,7 @@ function setHourlyQuote(){
 
 function updateClockAndTimer(){
   const now=new Date();
+  updateAtmosphereTime(null);
   $('clock').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
   $('date').textContent=now.toLocaleDateString([],{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   const nextHour=new Date(now);
@@ -241,6 +275,15 @@ function updateClockAndTimer(){
   const mins=Math.floor(remaining/60),secs=remaining%60;
   $('countdown').textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
   if(getHourKey()!==displayedHourKey)setHourlyQuote();
+}
+
+function updateAtmosphereTime(isDay){
+  const hour=Number(new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',hourCycle:'h23'}).format(new Date()));
+  document.body.classList.remove('morning-phase','day-phase','evening-phase','night-phase');
+  if(isDay===false || hour<5 || hour>=19) document.body.classList.add('night-phase');
+  else if(hour>=5 && hour<9) document.body.classList.add('morning-phase');
+  else if(hour>=9 && hour<16) document.body.classList.add('day-phase');
+  else document.body.classList.add('evening-phase');
 }
 
 function weatherInfo(code,isDay){
@@ -284,8 +327,10 @@ async function loadKoorkancheryWeather(){
     $('koor-icon').textContent=info.icon;
     $('koor-temp').textContent=`${Math.round(data.temperature_2m)}°C · ${info.label}`;
     $('koor-status').textContent=`Feels like ${Math.round(data.apparent_temperature)}°C`;
-    document.body.classList.remove('sunny','cloudy','rainy','foggy','night');
+    document.body.classList.remove('sunny','cloudy','rainy','foggy','night','thunderstorm');
     document.body.classList.add(info.theme);
+    if([95,96,99].includes(data.weather_code)) document.body.classList.add('thunderstorm');
+    updateAtmosphereTime(data.is_day);
   }catch(e){
     $('koor-temp').textContent='Weather unavailable';
     $('koor-status').textContent='Please check your connection';
