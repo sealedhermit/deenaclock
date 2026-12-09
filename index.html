@@ -208,6 +208,11 @@ body{
 
 
 
+/* Koorkanchery weather chip is also an interactive detail entry point */
+.weather-widget{cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}
+.weather-widget:hover,.weather-widget:focus-visible{border-color:rgba(255,220,240,.42);background:rgba(17,18,39,.62);outline:none}
+.weather-widget:focus-visible{box-shadow:0 0 0 3px rgba(255,183,213,.18),0 8px 28px #0002}
+
 /* Final finishing touches */
 #clock{transition:opacity .16s ease,transform .16s ease,text-shadow .25s ease}
 #clock.clock-tick{animation:clockTick .18s ease-out}
@@ -238,7 +243,7 @@ body{
 <div class="stars" aria-hidden="true"></div>
 <div class="weather-atmosphere" aria-hidden="true"><div class="weather-light"></div><div class="weather-haze"></div><div class="weather-flash"></div></div>
 
-<aside class="weather-widget" aria-live="polite" title="Current weather in Koorkanchery, Thrissur">
+<aside class="weather-widget" id="koor-weather-trigger" role="button" tabindex="0" aria-label="Open detailed weather for Koorkanchery, Thrissur" aria-live="polite" title="Tap for detailed weather in Koorkanchery, Thrissur">
   <div class="weather-icon" id="koor-icon">🌤️</div>
   <div class="weather-copy">
     <div class="weather-place">Koorkanchery · Thrissur</div>
@@ -286,6 +291,18 @@ body{
       <button class="secondary" id="snap-close">Back to the little page</button>
     </div>
     <div class="snap-save-status" id="snap-save-status" aria-live="polite"></div>
+  </div>
+
+  <div class="weather-modal" id="koorkanchery-modal" aria-hidden="true">
+    <div class="weather-dialog" role="dialog" aria-modal="true" aria-labelledby="koorkanchery-title">
+      <button class="modal-close" id="koorkanchery-close" aria-label="Close weather details">×</button>
+      <div class="modal-kicker">A little look at the sky</div>
+      <h2 id="koorkanchery-title">Weather in Koorkanchery</h2>
+      <div id="koorkanchery-result" aria-live="polite">
+        <div class="weather-loading">Looking outside…</div>
+      </div>
+      <div class="modal-footnote">Live conditions · Koorkanchery, Thrissur</div>
+    </div>
   </div>
 
   <div class="weather-modal" id="karanthur-modal" aria-hidden="true">
@@ -515,6 +532,51 @@ async function loadKoorkancheryWeather(){
   }
 }
 
+async function loadKoorkancheryDetails(){
+  const modal=$('koorkanchery-modal'), result=$('koorkanchery-result');
+  if(modal.parentElement !== document.body) document.body.appendChild(modal);
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+  result.innerHTML='<div class="weather-loading">☁ Gathering the latest weather for Koorkanchery…</div>';
+  try{
+    const {data}=await getWeather('koorkanchery');
+    const info=weatherInfo(data.weather_code,data.is_day);
+    const rain=Number(data.precipitation||0);
+    const cloud=Number(data.cloud_cover||0);
+    const wind=typeof data.wind_speed_10m==='number'?`${Math.round(data.wind_speed_10m)} km/h`:'—';
+    result.innerHTML=`
+      <div class="weather-hero">
+        <div class="weather-hero-icon">${info.icon}</div>
+        <div>
+          <div class="weather-hero-temp">${Math.round(data.temperature_2m)}°C</div>
+          <div class="weather-hero-label">${info.label}</div>
+          <div class="weather-feels">Feels like ${Math.round(data.apparent_temperature)}°C</div>
+        </div>
+      </div>
+      <div class="weather-details">
+        <div class="weather-detail"><span>Humidity</span><strong>${Math.round(data.relative_humidity_2m)}%</strong></div>
+        <div class="weather-detail"><span>Wind</span><strong>${wind}</strong></div>
+        <div class="weather-detail"><span>Rainfall</span><strong>${rain.toFixed(1)} mm</strong></div>
+        <div class="weather-detail"><span>Cloud cover</span><strong>${Math.round(cloud)}%</strong></div>
+      </div>`;
+  }catch(e){
+    result.innerHTML='<div class="weather-error">I couldn’t fetch Koorkanchery’s weather just now. Please check the connection and try again.</div>';
+  }
+}
+function closeKoorkancheryDetails(){
+  const modal=$('koorkanchery-modal');
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+}
+$('koor-weather-trigger').addEventListener('click',loadKoorkancheryDetails);
+$('koor-weather-trigger').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();loadKoorkancheryDetails();}
+});
+$('koorkanchery-close').addEventListener('click',closeKoorkancheryDetails);
+$('koorkanchery-modal').addEventListener('click',e=>{
+  if(e.target===$('koorkanchery-modal'))closeKoorkancheryDetails();
+});
+
 async function loadKaranthurWeather(){
   const modal=$('karanthur-modal'), result=$('karanthur-result'), button=$('karanthur-button');
   // Move the modal to <body> so the card's backdrop-filter/rounded bounds
@@ -558,7 +620,7 @@ function closeKaranthurWeather(){
 }
 $('karanthur-close').addEventListener('click',closeKaranthurWeather);
 $('karanthur-modal').addEventListener('click',e=>{if(e.target===$('karanthur-modal'))closeKaranthurWeather();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKaranthurWeather();closeSnap();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeKaranthurWeather();closeKoorkancheryDetails();closeSnap();}});
 
 const snapScenes=[
   {url:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=90',name:'sunrise'},
@@ -630,9 +692,9 @@ function saveSnap(){
     ctx.fillText('Deena',width/2,835);
     ctx.shadowBlur=0;
     ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;
-    let fontSize=48;ctx.font=`italic ${fontSize}px Georgia`;
+    let fontSize=48;ctx.font=`italic ${fontSize}px Georgia, "Times New Roman", serif`;
     let wrapped=wrapText(ctx,$('snap-quote').textContent,900,66);
-    while(wrapped.lines.length>5 && fontSize>34){fontSize-=2;ctx.font=`italic ${fontSize}px Georgia`;wrapped=wrapText(ctx,$('snap-quote').textContent,900,fontSize*1.38);}
+    while(wrapped.lines.length>5 && fontSize>34){fontSize-=2;ctx.font=`italic ${fontSize}px Georgia, "Times New Roman", serif`;wrapped=wrapText(ctx,$('snap-quote').textContent,900,fontSize*1.38);}
     const lineHeight=fontSize*1.38;
     const quoteHeight=wrapped.lines.length*lineHeight;
     let y=1060-quoteHeight/2;
