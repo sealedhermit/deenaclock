@@ -206,6 +206,32 @@ body{
   .foot{margin-top:14px}
 }
 
+
+
+/* Final finishing touches */
+#clock{transition:opacity .16s ease,transform .16s ease,text-shadow .25s ease}
+#clock.clock-tick{animation:clockTick .18s ease-out}
+@keyframes clockTick{0%{opacity:.78;transform:translateY(1px)}100%{opacity:1;transform:translateY(0)}}
+.little-greeting{margin-top:8px;color:#c9bddb;font:italic 12px/1.45 Georgia,serif;letter-spacing:.015em;opacity:.82}
+#quote{max-width:560px;margin-left:auto;margin-right:auto}
+#quote.long-quote{font-size:clamp(18px,4.1vw,25px);line-height:1.42;max-width:520px}
+.weather-atmosphere,.weather-light,.weather-haze,.weather-flash{transition:opacity 2.4s ease,filter 2.4s ease}
+.snap-photo-frame{position:relative}
+.snap-photo-frame::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(circle at 22% 24%,rgba(255,242,220,.95) 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 18%,rgba(255,224,244,.9) 0 1.5px,transparent 3px),
+    radial-gradient(circle at 68% 42%,rgba(255,245,220,.8) 0 1px,transparent 2.5px),
+    radial-gradient(circle at 34% 55%,rgba(255,225,244,.8) 0 1px,transparent 2.5px);
+}
+.snap-overlay.sparkle-in .snap-photo-frame::after{animation:snapSparkle 1.8s ease-out both}
+@keyframes snapSparkle{0%{opacity:0;transform:scale(.98)}25%{opacity:.85}100%{opacity:0;transform:scale(1.02)}}
+@media(max-width:600px){
+  .little-greeting{font-size:11px;margin-top:7px}
+  #quote.long-quote{font-size:19px;line-height:1.38}
+}
+
 </style>
 </head>
 <body class="night">
@@ -228,6 +254,7 @@ body{
   <section class="clock-wrap" aria-label="Current local time">
     <div id="clock">--:--:--</div>
     <div id="date">Loading the moment…</div>
+    <div class="little-greeting">Somewhere, someone is wishing you a lovely day.</div>
   </section>
 
   <div class="rule"></div>
@@ -381,6 +408,7 @@ function renderQuote(q){
   $('quote').classList.add('fade');
   setTimeout(()=>{
     $('quote').textContent=q.text;
+    $('quote').classList.toggle('long-quote',q.text.length>115);
     $('quote').classList.remove('fade');
   },220);
 }
@@ -413,7 +441,11 @@ function setHourlyQuote(){
 function updateClockAndTimer(){
   const now=new Date();
   updateAtmosphereTime(null);
-  $('clock').textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  const clock=$('clock');
+  clock.textContent=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+  clock.classList.remove('clock-tick');
+  void clock.offsetWidth;
+  clock.classList.add('clock-tick');
   $('date').textContent=now.toLocaleDateString([],{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   const nextHour=new Date(now);
   nextHour.setHours(now.getHours()+1,0,0,0);
@@ -554,8 +586,10 @@ function openSnap(){
   currentSnapImage=null;
   img.onload=()=>{img.classList.add('loaded');currentSnapImage=img;};
   img.onerror=()=>{$('snap-save-status').textContent='The photo could not load. Please check your connection.';};
+  overlay.classList.remove('sparkle-in');
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=>overlay.classList.add('sparkle-in'));
 }
 function closeSnap(){
   $('snap-overlay').classList.remove('open');
