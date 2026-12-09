@@ -149,7 +149,7 @@ body:not(.night-phase) .stars{opacity:.10}
   <div class="rule"></div>
   <div class="quote-label">A thought I might be having</div>
   <blockquote id="quote" aria-live="polite">Somewhere between a thought and a smile, you keep appearing.</blockquote>
-  <div id="signature">— Vidhu</div>
+  <div id="signature">— vidhu</div>
 
   <div class="timer" aria-live="polite">
     <span>⏳</span>
@@ -167,9 +167,9 @@ body:not(.night-phase) .stars{opacity:.10}
       <img id="snap-photo" alt="A beautiful surprise landscape" crossorigin="anonymous">
       <div class="snap-shade"></div>
       <div class="snap-caption">
-        <div class="snap-eyebrow">a little thought, just for you</div>
+        <div class="snap-eyebrow">Deena</div>
         <div class="snap-quote" id="snap-quote"></div>
-        <div class="snap-signature">— Vidhu</div>
+        <div class="snap-signature">— vidhu</div>
       </div>
     </div>
     <div class="snap-controls">
@@ -299,7 +299,7 @@ function renderQuote(q){
   $('quote').classList.add('fade');
   setTimeout(()=>{
     $('quote').textContent=q.text;
-    $('signature').textContent='— Vidhu';
+    $('signature').textContent='— vidhu';
     $('quote').classList.remove('fade');
   },220);
 }
@@ -505,7 +505,7 @@ function saveSnap(){
     ctx.fillStyle=shade;ctx.fillRect(0,0,width,height);
     ctx.textAlign='center';
     ctx.fillStyle='#f5e5f2';ctx.font='22px Arial';ctx.letterSpacing='5px';
-    ctx.fillText('A LITTLE THOUGHT, JUST FOR YOU',width/2,930);
+    ctx.fillText('DEENA',width/2,930);
     ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;
     let fontSize=48;ctx.font=`italic ${fontSize}px Georgia`;
     let wrapped=wrapText(ctx,$('snap-quote').textContent,900,66);
@@ -514,7 +514,7 @@ function saveSnap(){
     const quoteHeight=wrapped.lines.length*lineHeight;
     let y=1010-quoteHeight/2;
     for(const line of wrapped.lines){ctx.fillText(line,width/2,y);y+=lineHeight;}
-    ctx.shadowBlur=0;ctx.fillStyle='#ffe2ef';ctx.font='30px Georgia';ctx.fillText('— Vidhu',width/2,1280);
+    ctx.shadowBlur=0;ctx.fillStyle='#ffe2ef';ctx.font='30px Georgia';ctx.fillText('— vidhu',width/2,1280);
     canvas.toBlob(blob=>{
       if(!blob){$('snap-save-status').textContent='Could not create the photo. Please try again.';return;}
       const url=URL.createObjectURL(blob),a=document.createElement('a');
