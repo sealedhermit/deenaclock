@@ -507,15 +507,17 @@ function saveSnap(){
     shade.addColorStop(1,'rgba(5,7,18,0.82)');
     ctx.fillStyle=shade;ctx.fillRect(0,0,width,height);
     ctx.textAlign='center';
-    ctx.fillStyle='#f5e5f2';ctx.font='22px Arial';ctx.letterSpacing='5px';
-    ctx.fillText('DEENA',width/2,930);
+    ctx.fillStyle='#fff0fa';ctx.font='bold 30px Arial';ctx.letterSpacing='6px';
+    ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;
+    ctx.fillText('Deena',width/2,835);
+    ctx.shadowBlur=0;
     ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=18;
     let fontSize=48;ctx.font=`italic ${fontSize}px Georgia`;
     let wrapped=wrapText(ctx,$('snap-quote').textContent,900,66);
     while(wrapped.lines.length>5 && fontSize>34){fontSize-=2;ctx.font=`italic ${fontSize}px Georgia`;wrapped=wrapText(ctx,$('snap-quote').textContent,900,fontSize*1.38);}
     const lineHeight=fontSize*1.38;
     const quoteHeight=wrapped.lines.length*lineHeight;
-    let y=1010-quoteHeight/2;
+    let y=1060-quoteHeight/2;
     for(const line of wrapped.lines){ctx.fillText(line,width/2,y);y+=lineHeight;}
     ctx.shadowBlur=0;ctx.fillStyle='#ffe2ef';ctx.font='30px Georgia';ctx.fillText('— vidhu',width/2,1280);
     canvas.toBlob(blob=>{
