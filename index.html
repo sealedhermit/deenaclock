@@ -237,6 +237,55 @@ body{
   #quote.long-quote{font-size:19px;line-height:1.38}
 }
 
+
+/* Time-of-day greeting — same midnight glass, rose and lavender language */
+.greeting-overlay{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;
+  background:rgba(4,5,17,.72);backdrop-filter:blur(15px);
+  opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease;
+}
+.greeting-overlay.open{opacity:1;visibility:visible}
+.greeting-dialog{
+  position:relative;width:min(100%,455px);max-height:min(90dvh,760px);overflow:auto;
+  padding:25px 25px 22px;text-align:center;color:#fff7fb;
+  border:1px solid rgba(255,220,240,.24);border-radius:27px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(201,186,255,.13),transparent 52%),
+    linear-gradient(150deg,rgba(24,22,48,.98),rgba(10,14,31,.98));
+  box-shadow:0 28px 100px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.10);
+  transform:translateY(15px) scale(.98);transition:transform .38s cubic-bezier(.2,.8,.2,1);
+}
+.greeting-overlay.open .greeting-dialog{transform:translateY(0) scale(1)}
+.greeting-close{
+  position:absolute;right:13px;top:13px;width:35px;height:35px;padding:0;
+  display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);
+  background:rgba(255,255,255,.06);color:#f7eafa;font:24px/1 Arial,sans-serif;
+}
+.greeting-kicker{font:10px Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#cdbce8}
+.greeting-art{
+  width:min(100%,230px);height:174px;margin:5px auto 4px;display:grid;place-items:center;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.22));
+}
+.greeting-art svg{width:100%;height:100%;overflow:visible}
+.greeting-title{
+  margin:0 0 9px;color:#ffe0ee;font:500 clamp(29px,7vw,37px)/1.1 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:.015em;text-shadow:0 0 20px rgba(255,183,213,.16);
+}
+.greeting-message{
+  max-width:340px;margin:0 auto;color:#e3d8ec;font:italic 16px/1.65 Georgia,serif;
+}
+.greeting-signoff{margin-top:16px;color:#bbaed1;font:10px Arial,sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.greeting-continue{
+  margin-top:20px;min-width:150px;padding:12px 22px;border:0;color:#2a1930;
+  background:linear-gradient(120deg,#ffd4e5,#d9caff);box-shadow:0 8px 24px rgba(255,183,213,.16);
+}
+@media(max-width:520px){
+  .greeting-dialog{padding:23px 19px 19px;border-radius:24px}
+  .greeting-art{height:155px;width:205px}
+  .greeting-message{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.greeting-overlay,.greeting-dialog{transition:none!important}}
+
 </style>
 </head>
 <body class="night">
@@ -319,6 +368,19 @@ body{
 
   <div class="foot">Made with a little stardust <span class="heart">♥</span> and a lot of fondness</div>
 </main>
+
+<div class="greeting-overlay" id="time-greeting-overlay" aria-hidden="true">
+  <section class="greeting-dialog" role="dialog" aria-modal="true" aria-labelledby="time-greeting-title">
+    <button class="greeting-close" id="time-greeting-close" type="button" aria-label="Close greeting">×</button>
+    <div class="greeting-kicker">A little wish, just for you</div>
+    <div class="greeting-art" id="time-greeting-art" aria-hidden="true"></div>
+    <h2 class="greeting-title" id="time-greeting-title">Good morning</h2>
+    <p class="greeting-message" id="time-greeting-message"></p>
+    <div class="greeting-signoff">From a little corner of the universe ♥</div>
+    <button class="greeting-continue" id="time-greeting-continue" type="button">Aww, thank you</button>
+  </section>
+</div>
+
 
 <script>
 const personalQuotes = [
@@ -726,6 +788,105 @@ setInterval(updateClockAndTimer,1000);
 loadKoorkancheryWeather();
 setInterval(loadKoorkancheryWeather,15*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){updateClockAndTimer();loadKoorkancheryWeather();}});
+
+// Random time-of-day greetings. Uses India Standard Time and shows on every
+// fresh site access during the four requested windows.
+const greetingSets = {
+  morning: {
+    title: "Good morning",
+    messages: [
+      "May the day greet you gently, bring you tiny reasons to smile, and save its loveliest surprises just for you.",
+      "A fresh little morning is here. Stretch, breathe, have something lovely, and remember that you deserve a beautiful day.",
+      "Sending you a pocketful of sunshine, a few happy thoughts, and the hope that today feels wonderfully kind."
+    ],
+    art: [
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gmSun" x2="0" y2="1"><stop stop-color="#ffe7a8"/><stop offset="1" stop-color="#ffb7c9"/></linearGradient></defs><circle cx="120" cy="76" r="43" fill="url(#gmSun)"/><g stroke="#ffdca6" stroke-width="4" stroke-linecap="round"><path d="M120 18v-9M120 143v-9M62 76h-10M188 76h-10M79 35l-7-7M168 124l-7-7M161 35l7-7M72 124l7-7"/></g><path d="M30 142q35-25 70 0t70 0 40 0" fill="none" stroke="#9ec5ad" stroke-width="5" stroke-linecap="round"/><g fill="#fff0f5"><ellipse cx="48" cy="57" rx="16" ry="8"/><ellipse cx="61" cy="53" rx="13" ry="10"/><ellipse cx="193" cy="42" rx="17" ry="8"/><ellipse cx="207" cy="39" rx="12" ry="9"/></g><g fill="#5b4a63"><circle cx="108" cy="78" r="3"/><circle cx="132" cy="78" r="3"/><path d="M113 91q7 7 14 0" fill="none" stroke="#5b4a63" stroke-width="2.5" stroke-linecap="round"/></g><path d="M89 111q31 17 62 0" fill="none" stroke="#ff9ebd" stroke-width="3" stroke-linecap="round"/></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M30 146h180" stroke="#9d8eb7" stroke-width="3" stroke-linecap="round"/><path d="M55 145V84h130v61" fill="#3d3658" stroke="#bba8d2" stroke-width="3"/><path d="M72 84V51h96v33" fill="#655477" stroke="#d5b9d8" stroke-width="3"/><rect x="91" y="96" width="58" height="49" rx="5" fill="#f6c9d9"/><circle cx="120" cy="71" r="27" fill="#ffdca0"/><path d="M108 72q12 12 24 0" fill="none" stroke="#76586a" stroke-width="3" stroke-linecap="round"/><circle cx="111" cy="64" r="2.5" fill="#76586a"/><circle cx="129" cy="64" r="2.5" fill="#76586a"/><path d="M83 145q-7-23 12-25 19 2 12 25" fill="#9a789f"/><circle cx="96" cy="119" r="11" fill="#cba8c9"/><path d="M89 115l-4-11 12 5 10-5-3 12" fill="#cba8c9"/><g fill="#ffe5a8"><circle cx="36" cy="43" r="3"/><circle cx="205" cy="57" r="3"/><circle cx="190" cy="25" r="2"/></g></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M120 150V80" stroke="#8caa85" stroke-width="5" stroke-linecap="round"/><path d="M120 120q-35-35-48-5 20 24 48 5M120 105q35-38 49-8-20 25-49 8" fill="#9ec7a4"/><g transform="translate(120 62)"><g fill="#ffc5d9"><ellipse cy="-22" rx="12" ry="20"/><ellipse cy="22" rx="12" ry="20"/><ellipse cx="-22" rx="20" ry="12"/><ellipse cx="22" rx="20" ry="12"/><ellipse cx="-16" cy="-16" rx="12" ry="17" transform="rotate(-45 -16 -16)"/><ellipse cx="16" cy="-16" rx="12" ry="17" transform="rotate(45 16 -16)"/></g><circle r="13" fill="#ffe7a5"/><circle cx="-4" cy="-2" r="2" fill="#65536d"/><circle cx="4" cy="-2" r="2" fill="#65536d"/><path d="M-3 5q3 3 6 0" fill="none" stroke="#65536d" stroke-width="1.8" stroke-linecap="round"/></g><path d="M58 151q62-18 124 0" fill="none" stroke="#b7a5c7" stroke-width="3" stroke-linecap="round"/><g fill="#fff0c7"><path d="M44 42l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><path d="M193 36l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/></g></svg>`
+    ]
+  },
+  afternoon: {
+    title: "Good afternoon",
+    messages: [
+      "A little pause in the middle of the day: unclench your shoulders, sip some water, and be kind to yourself.",
+      "Hope the afternoon is treating you softly. May your next cup of something nice come with an extra helping of happiness.",
+      "Just a tiny reminder from this corner of the universe: you are doing better than you think. Keep going, lovely human."
+    ],
+    art: [
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="65" r="38" fill="#ffd88f"/><g stroke="#ffd88f" stroke-width="4" stroke-linecap="round"><path d="M120 13v-8M120 125v-8M68 65h-9M181 65h-9M83 28l-6-6M163 108l-6-6M157 28l6-6M77 108l6-6"/></g><path d="M54 146q66-20 132 0" fill="none" stroke="#a7c5ad" stroke-width="5" stroke-linecap="round"/><path d="M91 92h58l-7 51H98z" fill="#f6b9cf" stroke="#fbe5ee" stroke-width="3"/><path d="M149 103q27-3 20 22-5 13-21 8" fill="none" stroke="#f6b9cf" stroke-width="7"/><path d="M120 93v-18" stroke="#8d6681" stroke-width="3"/><path d="M111 75q9-12 18 0" fill="none" stroke="#8d6681" stroke-width="3"/><g fill="#fff1d6"><circle cx="48" cy="40" r="4"/><circle cx="195" cy="46" r="4"/><circle cx="184" cy="119" r="3"/></g></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M38 145q82-20 164 0" fill="none" stroke="#9cbd9e" stroke-width="5" stroke-linecap="round"/><path d="M83 142q-15-38 8-52 18-10 30 9 12-24 32-10 20 17 3 53" fill="#d9c5e9"/><ellipse cx="121" cy="117" rx="38" ry="30" fill="#e8d8ef"/><circle cx="108" cy="111" r="3" fill="#66556e"/><circle cx="134" cy="111" r="3" fill="#66556e"/><path d="M115 123q6 6 12 0" fill="none" stroke="#66556e" stroke-width="2.5" stroke-linecap="round"/><path d="M93 93q-8-42 9-42 14 0 10 43M137 93q-3-44 13-42 16 2 3 49" fill="#e8d8ef" stroke="#d4bde1" stroke-width="3"/><path d="M91 74q28-21 58 0" fill="none" stroke="#ffd98f" stroke-width="8" stroke-linecap="round"/><circle cx="120" cy="31" r="18" fill="#ffd98f"/><g fill="#fff2d8"><path d="M48 62l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><circle cx="193" cy="82" r="4"/></g></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M48 145q72-19 144 0" fill="none" stroke="#9db99d" stroke-width="5" stroke-linecap="round"/><path d="M85 94q-8-20 12-25 17-6 24 9 8-15 24-9 20 7 10 25l-6 45H94z" fill="#f2d5b4"/><path d="M88 89q-9-24 13-27 17-3 20 14 8-18 26-12 17 7 7 26" fill="#fff0d2"/><circle cx="109" cy="105" r="3" fill="#72566c"/><circle cx="133" cy="105" r="3" fill="#72566c"/><path d="M115 116q6 5 12 0" fill="none" stroke="#72566c" stroke-width="2.5" stroke-linecap="round"/><path d="M109 137v10m25-10v10" stroke="#c99b87" stroke-width="5" stroke-linecap="round"/><g fill="#ffd88f"><circle cx="48" cy="49" r="14"/><circle cx="192" cy="43" r="10"/></g><g fill="#fff1d8"><circle cx="73" cy="25" r="3"/><circle cx="173" cy="113" r="3"/></g></svg>`
+    ]
+  },
+  evening: {
+    title: "Good evening",
+    messages: [
+      "The day is slowly turning gold. I hope you get a peaceful moment to put everything down and simply breathe.",
+      "May this evening bring soft skies, a lighter heart, and at least one little thing that makes you smile.",
+      "You've made it through another day. Let the sunset keep the worries for a while; you deserve a gentle evening."
+    ],
+    art: [
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="evSky" x2="0" y2="1"><stop stop-color="#f4b5b4"/><stop offset="1" stop-color="#8e739e"/></linearGradient></defs><circle cx="120" cy="90" r="54" fill="url(#evSky)"/><path d="M37 139q83-27 166 0" fill="none" stroke="#b8a3c5" stroke-width="4" stroke-linecap="round"/><path d="M78 132q-8-28 17-37 24-9 30 20 7-30 31-20 24 11 10 37" fill="#35334f"/><ellipse cx="121" cy="119" rx="37" ry="25" fill="#55506d"/><circle cx="108" cy="116" r="3" fill="#ffe7d7"/><circle cx="134" cy="116" r="3" fill="#ffe7d7"/><path d="M115 126q6 5 12 0" fill="none" stroke="#ffe7d7" stroke-width="2.5" stroke-linecap="round"/><g fill="#ffe4bd"><circle cx="46" cy="45" r="3"/><circle cx="190" cy="47" r="3"/><path d="M56 83l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/></g></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M20 145q100-35 200 0" fill="none" stroke="#927b9e" stroke-width="4"/><circle cx="174" cy="60" r="34" fill="#f7c5a7"/><path d="M30 143l42-65 42 65M76 143l47-83 48 83" fill="#45415e" opacity=".9"/><path d="M88 140q-8-31 14-40 18-7 25 17 8-24 26-17 22 9 12 40" fill="#e2d0e8"/><ellipse cx="124" cy="119" rx="34" ry="22" fill="#e9dced"/><circle cx="112" cy="117" r="2.7" fill="#65556c"/><circle cx="136" cy="117" r="2.7" fill="#65556c"/><path d="M117 126q7 5 14 0" fill="none" stroke="#65556c" stroke-width="2"/><g fill="#ffe8c6"><path d="M48 34l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/><circle cx="208" cy="105" r="3"/></g></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M36 145h168" stroke="#9e8aa9" stroke-width="4" stroke-linecap="round"/><path d="M67 144V91l53-37 53 37v53" fill="#524565" stroke="#c4a9cb" stroke-width="3"/><path d="M104 144v-36q16-20 32 0v36" fill="#f4c5b5"/><circle cx="120" cy="83" r="19" fill="#ffd0a7"/><path d="M110 83q10 8 20 0" fill="none" stroke="#7b5d73" stroke-width="2.5" stroke-linecap="round"/><g fill="#f9dfb6"><circle cx="38" cy="48" r="3"/><circle cx="199" cy="34" r="3"/><path d="M190 70l4 8 8 4-8 4-4 8-4-8-8-4 8-4z"/></g><path d="M42 132q-7-20 7-24 16 4 10 24" fill="#d9b8d2"/><circle cx="51" cy="108" r="9" fill="#e7c9dc"/></svg>`
+    ]
+  },
+  night: {
+    title: "Good night",
+    messages: [
+      "Let the day rest now. I hope your dreams are soft, your sleep is deep, and tomorrow meets you with kindness.",
+      "Sending a tiny moonbeam to tuck you in. Leave the unfinished things for tomorrow; you've done enough for today.",
+      "May the stars keep watch, the worries grow quiet, and your pillow feel like the cosiest place in the universe."
+    ],
+    art: [
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M153 26a48 48 0 1 0 47 70 43 43 0 0 1-47-70" fill="#f7d9a4"/><g fill="#fff0d0"><path d="M67 36l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M192 116l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><circle cx="91" cy="80" r="3"/><circle cx="38" cy="107" r="2.5"/></g><path d="M50 145q70-25 140 0" fill="none" stroke="#8379a8" stroke-width="4" stroke-linecap="round"/><ellipse cx="119" cy="129" rx="39" ry="20" fill="#b9a5d3"/><circle cx="119" cy="111" r="23" fill="#cbb8df"/><path d="M101 99l-4-20 20 12M131 91l16-14-2 26" fill="#cbb8df" stroke="#b9a5d3" stroke-width="3"/><path d="M108 112q5 5 10 0m7 0q5 5 10 0" fill="none" stroke="#665978" stroke-width="2.5" stroke-linecap="round"/><path d="M115 121q4 4 8 0" fill="none" stroke="#665978" stroke-width="2" stroke-linecap="round"/></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M153 25a46 46 0 1 0 47 68 43 43 0 0 1-47-68" fill="#f7d9a4"/><g fill="#fff0d0"><path d="M58 45l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><circle cx="194" cy="40" r="3"/><circle cx="42" cy="112" r="2.5"/></g><path d="M48 145q72-18 144 0" stroke="#8f82ad" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 142q-13-29 12-42 22-10 31 17 9-28 31-17 25 13 11 42" fill="#d9c8e8"/><ellipse cx="122" cy="127" rx="40" ry="21" fill="#e8d9ee"/><circle cx="109" cy="122" r="3" fill="#6c5a78"/><circle cx="135" cy="122" r="3" fill="#6c5a78"/><path d="M115 132q7 5 14 0" fill="none" stroke="#6c5a78" stroke-width="2.5" stroke-linecap="round"/><path d="M101 104l-5-20 20 13M137 97l17-15-3 25" fill="#d9c8e8" stroke="#c7b4db" stroke-width="3"/></svg>`,
+      `<svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg"><path d="M153 25a46 46 0 1 0 47 68 43 43 0 0 1-47-68" fill="#f7d9a4"/><g fill="#fff0d0"><path d="M57 44l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M199 112l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><circle cx="95" cy="42" r="2.5"/></g><path d="M36 146q84-23 168 0" stroke="#9183ae" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="119" cy="130" rx="51" ry="17" fill="#7e739b"/><path d="M83 123q2-29 36-30 35 1 38 30" fill="#d7c7e8"/><circle cx="108" cy="117" r="3" fill="#6a5b79"/><circle cx="131" cy="117" r="3" fill="#6a5b79"/><path d="M113 127q7 5 14 0" fill="none" stroke="#6a5b79" stroke-width="2.5" stroke-linecap="round"/><path d="M90 100q-8-19 7-23 13 0 12 21M137 99q-2-20 13-21 15 3 5 25" fill="#d7c7e8" stroke="#c7b4db" stroke-width="3"/></svg>`
+    ]
+  }
+};
+
+function getIndiaHour(){
+  return Number(new Intl.DateTimeFormat('en-IN',{
+    timeZone:'Asia/Kolkata',hour:'2-digit',hourCycle:'h23'
+  }).format(new Date()));
+}
+function greetingPeriod(hour){
+  if(hour>=7 && hour<9) return 'morning';
+  if(hour>=12 && hour<14) return 'afternoon';
+  if(hour>=16 && hour<18) return 'evening';
+  if(hour>=21 && hour<23) return 'night';
+  return null;
+}
+function showTimeGreeting(){
+  const period=greetingPeriod(getIndiaHour());
+  if(!period) return;
+  const set=greetingSets[period];
+  const message=set.messages[Math.floor(Math.random()*set.messages.length)];
+  const art=set.art[Math.floor(Math.random()*set.art.length)];
+  $('time-greeting-title').textContent=set.title;
+  $('time-greeting-message').textContent=message;
+  $('time-greeting-art').innerHTML=art;
+  const overlay=$('time-greeting-overlay');
+  if(overlay.parentElement!==document.body) document.body.appendChild(overlay);
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+}
+function closeTimeGreeting(){
+  const overlay=$('time-greeting-overlay');
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+}
+$('time-greeting-close').addEventListener('click',closeTimeGreeting);
+$('time-greeting-continue').addEventListener('click',closeTimeGreeting);
+$('time-greeting-overlay').addEventListener('click',e=>{
+  if(e.target===$('time-greeting-overlay')) closeTimeGreeting();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeTimeGreeting();
+});
+showTimeGreeting();
+
 </script>
 </body>
 </html>
