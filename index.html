@@ -337,6 +337,16 @@ body{
 @media(max-width:520px){.christmas-hangers{height:112px}.hanging-star:nth-child(3){display:none}.hanging-star .thread{height:calc(var(--length) * .72)}}
 @media(prefers-reduced-motion:reduce){.christmas-flake,.hanging-star,.hanging-star .ornament{animation:none!important}.christmas-snow{display:none}}
 
+/* A tiny, translucent Santa sleigh drifting quietly across the sky */
+.santa-flight{position:fixed;z-index:7;top:clamp(105px,23vh,190px);left:0;display:flex;align-items:center;gap:1px;width:max-content;pointer-events:none;user-select:none;opacity:0;filter:drop-shadow(0 0 7px rgba(255,231,210,.22));animation:santa-crossing 46s linear 3s infinite}
+.santa-flight .reindeer{font-size:19px;letter-spacing:-8px;opacity:.7;transform:translateY(-3px)}
+.santa-flight .sleigh{font-size:25px;opacity:.72;transform:translateY(1px)}
+.santa-flight .santa{font-size:20px;opacity:.76;margin-left:-5px;transform:translateY(-5px)}
+.santa-flight .trail{font-size:10px;color:rgba(255,225,190,.58);letter-spacing:3px;margin-left:5px}
+@keyframes santa-crossing{0%{transform:translate3d(-150px,0,0);opacity:0}5%{opacity:.58}48%{transform:translate3d(50vw,-13px,0);opacity:.62}94%{opacity:.58}100%{transform:translate3d(calc(100vw + 150px),8px,0);opacity:0}}
+@media(max-width:520px){.santa-flight{top:clamp(125px,21vh,165px);transform:scale(.82);transform-origin:left center}}
+@media(prefers-reduced-motion:reduce){.santa-flight{display:none;animation:none}}
+
 </style>
 </head>
 <body class="night">
@@ -348,6 +358,9 @@ body{
   <div class="hanging-star" style="--x:67%;--length:70px;--star-size:21px;--star-color:#d9d0ff;--sway:5.1s;--delay:-.8s"><span class="thread"></span><span class="ornament">✧</span></div>
 </div>
 <div class="christmas-snow" id="christmas-snow" aria-hidden="true"></div>
+<div class="santa-flight" aria-hidden="true" title="A little Christmas magic">
+  <span class="reindeer">🦌🦌</span><span class="sleigh">🛷</span><span class="santa">🎅</span><span class="trail">✦ · ✧</span>
+</div>
 
 <aside class="weather-widget" id="koor-weather-trigger" role="button" tabindex="0" aria-label="Open detailed weather for Koorkanchery, Thrissur" aria-live="polite" title="Tap for detailed weather in Koorkanchery, Thrissur">
   <div class="weather-icon" id="koor-icon">🌤️</div>
