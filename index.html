@@ -321,11 +321,33 @@ body{
 @media(max-width:520px){.med-alert-dialog{padding:27px 20px 22px}}
 @media(prefers-reduced-motion:reduce){.med-alert-modal{transition:none!important}}
 
+
+
+/* Subtle Christmas layer: keeps the original midnight, rose and lavender palette */
+.christmas-snow{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none;contain:strict}
+.christmas-flake{position:absolute;top:-8vh;left:var(--x);color:rgba(255,250,255,var(--alpha));font-family:Georgia,serif;font-size:var(--size);text-shadow:0 0 9px rgba(221,231,255,.5);animation:snowfall var(--duration) linear var(--delay) infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate3d(0,-8vh,0) rotate(0deg)}50%{transform:translate3d(var(--drift),52vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--drift) * -0.45),112vh,0) rotate(360deg)}}
+.christmas-hangers{position:fixed;inset:0 0 auto;height:150px;z-index:4;pointer-events:none;overflow:hidden}
+.hanging-star{position:absolute;top:0;left:var(--x);display:flex;align-items:center;flex-direction:column;transform-origin:50% 0;animation:star-sway var(--sway) ease-in-out var(--delay) infinite alternate}
+.hanging-star .thread{width:1px;height:var(--length);background:linear-gradient(rgba(255,231,190,.7),rgba(255,231,190,.16))}
+.hanging-star .ornament{margin-top:2px;color:var(--star-color);font-size:var(--star-size);line-height:1;text-shadow:0 0 8px currentColor,0 0 19px rgba(255,224,180,.42);animation:star-twinkle 3.6s ease-in-out infinite alternate}
+@keyframes star-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes star-twinkle{from{opacity:.68;filter:brightness(.9)}to{opacity:1;filter:brightness(1.25)}}
+.card{border-color:rgba(255,225,235,.27);box-shadow:0 24px 80px rgba(0,0,0,.32),0 0 34px rgba(255,210,225,.045),inset 0 1px rgba(255,255,255,.12)}
+@media(max-width:520px){.christmas-hangers{height:112px}.hanging-star:nth-child(3){display:none}.hanging-star .thread{height:calc(var(--length) * .72)}}
+@media(prefers-reduced-motion:reduce){.christmas-flake,.hanging-star,.hanging-star .ornament{animation:none!important}.christmas-snow{display:none}}
+
 </style>
 </head>
 <body class="night">
 <div class="stars" aria-hidden="true"></div>
 <div class="weather-atmosphere" aria-hidden="true"><div class="weather-light"></div><div class="weather-haze"></div><div class="weather-flash"></div></div>
+<div class="christmas-hangers" aria-hidden="true">
+  <div class="hanging-star" style="--x:13%;--length:54px;--star-size:22px;--star-color:#ffe6b5;--sway:4.8s;--delay:-1s"><span class="thread"></span><span class="ornament">✦</span></div>
+  <div class="hanging-star" style="--x:34%;--length:88px;--star-size:17px;--star-color:#ffd2e5;--sway:5.6s;--delay:-2.4s"><span class="thread"></span><span class="ornament">☆</span></div>
+  <div class="hanging-star" style="--x:67%;--length:70px;--star-size:21px;--star-color:#d9d0ff;--sway:5.1s;--delay:-.8s"><span class="thread"></span><span class="ornament">✧</span></div>
+</div>
+<div class="christmas-snow" id="christmas-snow" aria-hidden="true"></div>
 
 <aside class="weather-widget" id="koor-weather-trigger" role="button" tabindex="0" aria-label="Open detailed weather for Koorkanchery, Thrissur" aria-live="polite" title="Tap for detailed weather in Koorkanchery, Thrissur">
   <div class="weather-icon" id="koor-icon">🌤️</div>
@@ -1036,6 +1058,26 @@ function checkMedicationDay(){
 updateMedAlert();
 if(getIndiaMedicationDate().weekday==='Thu') openMedAlert();
 setInterval(checkMedicationDay,60*1000);
+
+
+// Gentle snowfall — decorative only; no existing page behaviour is changed.
+(function addChristmasSnow(){
+  const layer=document.getElementById('christmas-snow');
+  if(!layer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const count=30;
+  for(let i=0;i<count;i++){
+    const flake=document.createElement('span');
+    flake.className='christmas-flake';
+    flake.textContent=i%4===0?'✧':'❄';
+    flake.style.setProperty('--x',`${Math.random()*100}%`);
+    flake.style.setProperty('--size',`${7+Math.random()*9}px`);
+    flake.style.setProperty('--alpha',`${.28+Math.random()*.48}`);
+    flake.style.setProperty('--duration',`${13+Math.random()*17}s`);
+    flake.style.setProperty('--delay',`${-Math.random()*28}s`);
+    flake.style.setProperty('--drift',`${-28+Math.random()*56}px`);
+    layer.appendChild(flake);
+  }
+})();
 
 showTimeGreeting();
 
