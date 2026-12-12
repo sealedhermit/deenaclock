@@ -286,6 +286,41 @@ body{
 }
 @media(prefers-reduced-motion:reduce){.greeting-overlay,.greeting-dialog{transition:none!important}}
 
+
+/* D-Rise medication reminder */
+.med-alert-wrap{margin:9px auto 0;text-align:center}
+.med-alert-pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  max-width:100%;padding:9px 15px;border:1px solid rgba(255,220,240,.20);
+  border-radius:999px;background:rgba(255,255,255,.045);
+  color:#e8dced;font:11px Arial,sans-serif;letter-spacing:.035em;
+  backdrop-filter:blur(12px);box-shadow:0 5px 18px rgba(0,0,0,.10);
+  cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease
+}
+.med-alert-pill:hover{background:rgba(255,255,255,.085);border-color:rgba(255,183,213,.42);transform:translateY(-1px)}
+.med-alert-pill:focus-visible{outline:2px solid #ffb7d5;outline-offset:3px}
+.med-alert-pill strong{color:#ffe0ee;font-weight:600}
+.med-alert-pill.med-due{border-color:rgba(255,183,213,.42);background:rgba(255,183,213,.09)}
+.med-alert-modal{
+  position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;
+  background:rgba(3,5,15,.72);backdrop-filter:blur(14px);
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease
+}
+.med-alert-modal.open{opacity:1;visibility:visible}
+.med-alert-dialog{
+  position:relative;width:min(100%,390px);padding:30px 24px 25px;text-align:center;
+  color:#fff7fb;border:1px solid rgba(255,220,240,.24);border-radius:25px;
+  background:radial-gradient(ellipse at 50% 0%,rgba(201,186,255,.13),transparent 55%),
+    linear-gradient(150deg,rgba(24,22,48,.98),rgba(10,14,31,.98));
+  box-shadow:0 28px 90px rgba(0,0,0,.58);font-family:Arial,sans-serif
+}
+.med-alert-icon{font-size:43px;margin-bottom:12px}
+.med-alert-title{margin:0 0 12px;color:#ffe0ee;font:500 32px 'Cormorant Garamond',Georgia,serif}
+.med-alert-message{color:#e3d8ec;font:14px/1.7 Arial,sans-serif}
+.med-alert-close{margin-top:20px;border:0;color:#2a1930;background:linear-gradient(120deg,#ffd4e5,#d9caff)}
+@media(max-width:520px){.med-alert-dialog{padding:27px 20px 22px}}
+@media(prefers-reduced-motion:reduce){.med-alert-modal{transition:none!important}}
+
 </style>
 </head>
 <body class="night">
@@ -322,6 +357,13 @@ body{
 
   <div class="actions">
     <button class="secondary" id="snap-button">📸 Snap this!</button>
+  </div>
+  <div class="med-alert-wrap">
+    <button class="med-alert-pill" id="med-alert-pill" type="button"
+      aria-haspopup="dialog" aria-controls="med-alert-modal">
+      💊 <strong>Med Alert!</strong>
+      <span id="med-alert-countdown">Checking next dose…</span>
+    </button>
   </div>
 
   <button class="secondary weather-button" id="karanthur-button">☁ Weather in Karanthur, Kozhikode</button>
@@ -368,6 +410,21 @@ body{
 
   <div class="foot">Made with a little stardust <span class="heart">♥</span> and a lot of fondness</div>
 </main>
+
+
+<div class="med-alert-modal" id="med-alert-modal" aria-hidden="true">
+  <section class="med-alert-dialog" role="dialog" aria-modal="true"
+    aria-labelledby="med-alert-title">
+    <div class="med-alert-icon" aria-hidden="true">💊</div>
+    <h2 class="med-alert-title" id="med-alert-title">A little reminder, Deena</h2>
+    <p class="med-alert-message">
+      It's Thursday! ❤️<br><br>
+      A gentle reminder about your <strong>D-Rise 60,000 IU tablet</strong>.<br><br>
+      Take it as prescribed. Have a lovely day!
+    </p>
+    <button class="med-alert-close" id="med-alert-close" type="button">Got it ❤️</button>
+  </section>
+</div>
 
 <div class="greeting-overlay" id="time-greeting-overlay" aria-hidden="true">
   <section class="greeting-dialog" role="dialog" aria-modal="true" aria-labelledby="time-greeting-title">
@@ -885,6 +942,69 @@ $('time-greeting-overlay').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape') closeTimeGreeting();
 });
+
+// D-Rise 60,000 IU reminder — date and weekday are evaluated in India Standard Time.
+function getIndiaMedicationDate(){
+  const parts = new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Asia/Kolkata',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(new Date());
+  const values={};
+  parts.forEach(part=>values[part.type]=part.value);
+  return values;
+}
+function indiaDateKey(parts){
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+function getDaysUntilThursday(parts){
+  const today=new Date(Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day)));
+  return (4-today.getUTCDay()+7)%7;
+}
+function updateMedAlert(){
+  const parts=getIndiaMedicationDate();
+  const days=getDaysUntilThursday(parts);
+  const pill=$('med-alert-pill');
+  const label=$('med-alert-countdown');
+  if(parts.weekday==='Thu'){
+    label.textContent='Today is tablet day!';
+    pill.classList.add('med-due');
+  }else{
+    label.textContent=`Next tablet in ${days} ${days===1?'day':'days'}`;
+    pill.classList.remove('med-due');
+  }
+}
+function openMedAlert(){
+  const modal=$('med-alert-modal');
+  if(modal.parentElement!==document.body) document.body.appendChild(modal);
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+}
+function closeMedAlert(){
+  const modal=$('med-alert-modal');
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+}
+$('med-alert-pill').addEventListener('click',openMedAlert);
+$('med-alert-close').addEventListener('click',closeMedAlert);
+$('med-alert-modal').addEventListener('click',event=>{
+  if(event.target===$('med-alert-modal')) closeMedAlert();
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape') closeMedAlert();
+});
+let lastMedicationDate=indiaDateKey(getIndiaMedicationDate());
+function checkMedicationDay(){
+  const parts=getIndiaMedicationDate();
+  const today=indiaDateKey(parts);
+  updateMedAlert();
+  // Show once when the page is opened on Thursday, and also if it remains open
+  // while the India-local date rolls over into Thursday.
+  if(parts.weekday==='Thu' && today!==lastMedicationDate) openMedAlert();
+  lastMedicationDate=today;
+}
+updateMedAlert();
+if(getIndiaMedicationDate().weekday==='Thu') openMedAlert();
+setInterval(checkMedicationDay,60*1000);
+
 showTimeGreeting();
 
 </script>
