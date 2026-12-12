@@ -417,11 +417,7 @@ body{
     aria-labelledby="med-alert-title">
     <div class="med-alert-icon" aria-hidden="true">💊</div>
     <h2 class="med-alert-title" id="med-alert-title">A little reminder, Deena</h2>
-    <p class="med-alert-message">
-      It's Thursday! ❤️<br><br>
-      A gentle reminder about your <strong>D-Rise 60,000 IU tablet</strong>.<br><br>
-      Take it as prescribed. Have a lovely day!
-    </p>
+    <p class="med-alert-message" id="med-alert-message"></p>
     <button class="med-alert-close" id="med-alert-close" type="button">Got it ❤️</button>
   </section>
 </div>
@@ -972,8 +968,44 @@ function updateMedAlert(){
     pill.classList.remove('med-due');
   }
 }
+const medDayMessages={
+  Sun:[
+    "Sunday is for relaxing. Your Thursday tablet is already planning ahead — very unlike the rest of us. 😄",
+    "A Sunday hello! No tablet today; just a tiny reminder that Thursday always comes around. 💊"
+  ],
+  Mon:[
+    "Monday again! At least your weekly tablet routine has a better memory than your Monday motivation. 😂",
+    "New week, same little Thursday appointment. Your D-Rise has excellent calendar discipline. 💗"
+  ],
+  Tue:[
+    "It's Tuesday! Your tablet is not due today. It simply asked me to make sure you hadn't forgotten Thursday. 😌",
+    "Tuesday check-in: still a couple of sleeps before the weekly D-Rise date. Carry on being fabulous. ✨"
+  ],
+  Wed:[
+    "It's Wednesday — the unofficial eve of your tablet day. Consider this the world's tiniest reminder bell. 🔔",
+    "Wednesday says: get ready, Thursday is bringing your weekly D-Rise appointment. No excuses from the calendar! 😄"
+  ],
+  Thu:[
+    "It's Thursday! Your D-Rise 60,000 IU day. Even your tablet has a more reliable weekly schedule than most people. 😂",
+    "Thursday has entered the chat: it's time for your prescribed weekly D-Rise 60,000 IU tablet. 💊 Be a good human!",
+    "Plot twist: it's Thursday, and your weekly tablet appointment is here. Your future self says thanks. 💗"
+  ],
+  Fri:[
+    "Happy Friday! Thursday's tablet day has passed — one weekly dose, not a daily festival. 😄",
+    "Friday reminder: the D-Rise has a once-a-week appointment, not a weekend-long party. Take it as prescribed. 💗"
+  ],
+  Sat:[
+    "It's Saturday! No tablet today — your D-Rise is a once-a-week guest, not a daily houseguest. 😂",
+    "Saturday says hello! Your Thursday tablet is enjoying its well-earned week off. See you next Thursday! 💊",
+    "Weekend mode: ON. Tablet schedule: still Thursday. Please don't promote it to a daily job. 😜"
+  ]
+};
 function openMedAlert(){
   const modal=$('med-alert-modal');
+  const parts=getIndiaMedicationDate();
+  const choices=medDayMessages[parts.weekday] || medDayMessages.Thu;
+  const message=choices[Math.floor(Math.random()*choices.length)];
+  $('med-alert-message').innerHTML=`Today is <strong>${parts.weekday}</strong>! ❤️<br><br>${message}<br><br>A little nudge about your <strong>D-Rise 60,000 IU</strong> — follow your prescribed Thursday schedule. Have a lovely day, Deena!`;
   if(modal.parentElement!==document.body) document.body.appendChild(modal);
   modal.classList.add('open');
   modal.setAttribute('aria-hidden','false');
